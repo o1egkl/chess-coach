@@ -1,17 +1,29 @@
 import React, { useState } from 'react';
 import { RatingHistoryPoint } from '../types/chess';
+import { useLanguage } from '../context/LanguageContext';
 
 interface RatingChartProps {
   history: RatingHistoryPoint[];
 }
 
 export const RatingChart: React.FC<RatingChartProps> = ({ history }) => {
+  const { language, t } = useLanguage();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   if (history.length < 2) {
+    const emptyMsg: Record<string, string> = {
+      ru: 'Сыграйте больше партий, чтобы увидеть динамику рейтинга',
+      uk: 'Зіграйте більше партій, щоб побачити динаміку рейтингу',
+      he: 'שחק עוד משחקים כדי לראות את התקדמות הדירוג',
+      es: 'Juega más partidas para ver tu evolución de Elo',
+      de: 'Spiele mehr Partien, um deinen Elo-Verlauf zu sehen',
+      fr: 'Jouez plus de parties pour voir l’évolution de votre Elo',
+      tr: 'Derece geçmişini görmek için daha fazla oyun oynayın',
+      en: 'Play more games to see your rating progression',
+    };
     return (
-      <div className="h-28 flex items-center justify-center text-xs text-slate-500 bg-slate-900/60 rounded-xl border border-slate-800">
-        Сыграйте больше партий, чтобы увидеть динамику рейтинга
+      <div className="h-28 px-3 text-center flex items-center justify-center text-xs text-slate-400 bg-slate-900/60 rounded-xl border border-slate-800">
+        {emptyMsg[language] || emptyMsg.en}
       </div>
     );
   }
@@ -44,11 +56,11 @@ export const RatingChart: React.FC<RatingChartProps> = ({ history }) => {
 
   return (
     <div className="relative w-full bg-slate-900/80 border border-slate-800 rounded-xl p-3 shadow-inner">
-      <div className="flex items-center justify-between text-xs text-slate-400 mb-1 font-mono">
-        <span className="font-bold text-slate-200">📈 Динамика Эло игрока</span>
+      <div className="flex items-center justify-between text-xs text-slate-400 mb-1 font-mono gap-2 flex-wrap">
+        <span className="font-bold text-slate-200">📈 {t('ratingHistory')}</span>
         {activePoint && (
           <span className="text-[11px] text-emerald-400">
-            Рейтинг: <strong className="text-white text-xs">{activePoint.item.elo}</strong>{' '}
+            {t('eloRatingLabel')} <strong className="text-white text-xs">{activePoint.item.elo}</strong>{' '}
             {activePoint.item.delta !== 0 && (
               <span className={activePoint.item.delta > 0 ? 'text-emerald-400' : 'text-rose-400'}>
                 ({activePoint.item.delta > 0 ? `+${activePoint.item.delta}` : activePoint.item.delta})
