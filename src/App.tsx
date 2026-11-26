@@ -965,7 +965,9 @@ export const App: React.FC = () => {
               </div>
               <div className="text-left hidden xl:block">
                 <div className="font-bold text-slate-200 text-[11px] leading-tight">
-                  {profile.name}
+                  {profile.name === 'Игрок'
+                    ? ({ ru: 'Игрок', uk: 'Гравець', he: 'שחקן', es: 'Jugador', de: 'Spieler', fr: 'Joueur', tr: 'Oyuncu', en: 'Player' }[language] || 'Player')
+                    : profile.name}
                 </div>
                 <div className="text-[9px] text-emerald-400 font-mono">
                   {profile.elo} {t('elo')}

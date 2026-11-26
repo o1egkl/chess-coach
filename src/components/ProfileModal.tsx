@@ -101,7 +101,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-white">{profile.name}</h2>
+                    <h2 className="text-lg font-bold text-white">
+                      {profile.name === 'Игрок'
+                        ? ({ ru: 'Игрок', uk: 'Гравець', he: 'שחקן', es: 'Jugador', de: 'Spieler', fr: 'Joueur', tr: 'Oyuncu', en: 'Player' }[language] || 'Player')
+                        : profile.name}
+                    </h2>
                     <button
                       onClick={() => setIsEditingName(true)}
                       className="text-slate-400 hover:text-white"
