@@ -1,8 +1,18 @@
 {
   "name": "Chess Coach",
   "slug": "chesscoach",
-  "version": "0.1.0",
-  "description": "Interactive Chess Coach for all skill levels, from beginner to master.",
+  "version": "0.1.7",
   "category": "education",
-  "homepage_url": "https://github.com/o1egkl/chess-coach"
+  "tagline": "Offline AI Chess Coach with 15 ELO levels (400-2420+), real-time blunder & threat radar, beginner guide, tactical puzzles & post-game analysis.",
+  "description": "Chess Coach is a complete offline-capable interactive chess learning studio powered by the embedded Stockfish 16 WASM engine — built for absolute beginners through competitive tournament players.\n\n### Core Features\n\n- **Guided Beginner Onboarding & Chess Rules**: Built-in interactive guide explaining how every piece moves, check & checkmate, castling, pawn promotion, stalemate, and opening principles — automatically introduced to new players and accessible anytime from the top bar.\n- **Real-Time AI Coach**: Get instant **Threat Radar** heatmaps highlighting undefended or attacked pieces, **Blunder Shield** warnings before or after material loss, and two-stage hints (**1. Nudge** to spotlight the right piece, **2. Show Move** to draw the best continuation).\n- **15 Adaptive Bot Personalities (400–2420+ ELO)**: Progress across Beginner (400–1000 ELO with unlimited takebacks), Club (1150–1750 ELO), and Master (1900–2420+ ELO) leagues.\n- **Tactical Puzzle Trainer**: Solve curated forks, pins, skewers, and mate patterns with hints, streaks, and dedicated tactical ELO tracking.\n- **Post-Game Stockfish Analysis & Mistake Drill**: Review move quality (Brilliant `!!`, Best `!`, Book, Inaccuracy `?!`, Mistake `?`, Blunder `??`), explore interactive evaluation charts, and replay your exact mistakes until you find the strongest move.\n- **Player Profile & 8 Languages**: Track ELO progression and game history across **English, Russian, Ukrainian, Hebrew (full RTL), Spanish, German, French, and Turkish**, with 4 customizable board themes.",
+  "logo_file": "public/chess-coach-logo-512.png",
+  "screenshots": [
+    "assets/listing/screenshot-1-gameplay.png",
+    "assets/listing/screenshot-2-guide.png",
+    "assets/listing/screenshot-3-puzzles.png",
+    "assets/listing/screenshot-4-mobile.png"
+  ],
+  "homepage_url": "https://github.com/o1egkl/chess-coach",
+  "support_url": "https://github.com/o1egkl/chess-coach/issues",
+  "privacy_url": "https://chess-coach-ochre-tau.vercel.app/privacy.html"
 }

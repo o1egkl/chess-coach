@@ -183,36 +183,34 @@ export const PuzzleTrainer: React.FC<PuzzleTrainerProps> = ({ theme, onExit }) =
   const puzzleTheme = getPuzzleTheme(currentPuzzle, language);
 
   return (
-    <div className="w-full max-w-5xl mx-auto p-2 sm:p-4 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 items-start">
+    <div className="w-full max-w-5xl mx-auto p-1.5 sm:p-4 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 items-start">
       {/* Center Column: Chessboard */}
-      <div className="flex flex-col items-center justify-center space-y-3 bg-slate-900/60 border border-slate-800 p-3 sm:p-4 rounded-2xl shadow-xl">
+      <div className="flex flex-col items-center justify-center space-y-3 bg-slate-900/60 border border-slate-800 p-2.5 sm:p-4 rounded-2xl shadow-xl min-w-0">
         {/* Header bar */}
-        <div className="w-full flex items-center justify-between text-xs px-2">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-white text-sm sm:text-base flex items-center gap-1.5">
-              <Target className="w-4 h-4 text-emerald-400" />
-              {puzzleTitle}
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs px-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="font-extrabold text-white text-sm sm:text-base flex items-center gap-1.5 min-w-0">
+              <Target className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span className="break-words">{puzzleTitle}</span>
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
               {puzzleTheme}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-slate-300">
-            <span className="flex items-center gap-1 text-amber-400">
-              <Flame className="w-3.5 h-3.5" />
-              {t('streak')}: 
-              {streak}
+          <div className="flex flex-wrap items-center gap-2 font-mono text-slate-300 text-[11px]">
+            <span className="flex items-center gap-1 text-amber-400 whitespace-nowrap">
+              <Flame className="w-3.5 h-3.5 shrink-0" />
+              {t('streak')}: {streak}
             </span>
-            <span className="px-2 py-0.5 bg-slate-800 rounded text-slate-200">
-              {t('tacticalRating')}: 
-              {userRating}
+            <span className="px-2 py-0.5 bg-slate-800 rounded text-slate-200 whitespace-nowrap">
+              {t('tacticalRating')}: {userRating}
             </span>
           </div>
         </div>
 
         {/* Board Component */}
-        <div className="flex items-center justify-center w-full max-w-[480px]">
+        <div className="flex items-center justify-center w-full max-w-[480px] overflow-hidden">
           <ChessBoard
             chess={chess}
             orientation={currentPuzzle.playerColor}
@@ -226,7 +224,7 @@ export const PuzzleTrainer: React.FC<PuzzleTrainerProps> = ({ theme, onExit }) =
         </div>
 
         {/* Turn Indicator */}
-        <div className="w-full max-w-[480px] bg-slate-850 border border-slate-750 px-3 py-1.5 rounded-lg flex items-center justify-between text-xs">
+        <div className="w-full max-w-[480px] bg-slate-850 border border-slate-750 px-3 py-1.5 rounded-lg flex flex-wrap items-center justify-between gap-1.5 text-xs">
           <span className="text-slate-300">
             {t('puzzleYourTurnSide', { color: currentPuzzle.playerColor === 'white' ? t('pieceColorWhite') : t('pieceColorBlack') })}
           </span>

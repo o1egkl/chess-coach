@@ -13,6 +13,7 @@ export class EngineController {
   private currentLevel: LevelConfig | null = null;
   private onBestMove: BestMoveCallback | null = null;
   private onEval: EvalCallback | null = null;
+  private onFinalEval: EvalCallback | null = null;
 
   // Stored multi-PV lines during current search
   private pvMoves: Map<number, { move: string; scoreCp: number | null; scoreMate: number | null }> = new Map();
@@ -112,9 +113,14 @@ export class EngineController {
       }
 
       const evalCb = this.onEval;
+      const finalEvalCb = this.onFinalEval;
+      this.onEval = null;
+      this.onFinalEval = null;
       if (evalCb) {
-        this.onEval = null;
         evalCb({ ...this.latestEvaluation });
+      }
+      if (finalEvalCb) {
+        finalEvalCb({ ...this.latestEvaluation });
       }
 
       const cb = this.onBestMove;
@@ -196,6 +202,7 @@ export class EngineController {
     }
     this.currentLevel = level;
     if (this.isThinking) {
+      this.pendingAborts++;
       this.sendCommand('stop');
       this.isThinking = false;
     }
@@ -251,7 +258,8 @@ export class EngineController {
     }
     this.currentFen = fen;
     this.onBestMove = null;
-    this.onEval = onEvaluation;
+    this.onEval = null;
+    this.onFinalEval = onEvaluation;
     this.pvMoves.clear();
     this.latestEvaluation = {
       depth: 0,
@@ -273,6 +281,7 @@ export class EngineController {
     }
     this.onBestMove = null;
     this.onEval = null;
+    this.onFinalEval = null;
   }
 
   public destroy() {

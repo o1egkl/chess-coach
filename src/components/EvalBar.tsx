@@ -35,7 +35,7 @@ export const EvalBar: React.FC<EvalBarProps> = ({ evaluation, orientation }) => 
   const topPercent = orientation === 'white' ? 100 - whitePercent : whitePercent;
 
   return (
-    <div className="h-full flex flex-col items-center justify-center select-none py-0.5 flex-shrink-0 relative w-3.5 sm:w-4" title={t('evalPosition', { label })}>
+    <div className="h-full flex flex-col items-center justify-center select-none py-0.5 flex-shrink-0 relative w-6 sm:w-7" title={t('evalPosition', { label })}>
       {/* Outer wrapper */}
       <div className="relative w-2 sm:w-2.5 h-full flex flex-col justify-between">
         {/* Thermometer pill with rounded overflow */}

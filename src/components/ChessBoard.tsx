@@ -43,7 +43,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     if (typeof window === 'undefined') return 360;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    return Math.floor(Math.max(260, Math.min(w - 44, h * 0.52, 480)));
+    return Math.floor(Math.max(240, Math.min(w - 64, h * 0.5, 480)));
   });
 
   const activeSize = (boardSizePx && boardSizePx > 0) ? boardSizePx : internalSize;
@@ -53,7 +53,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     const handleResize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const newSize = Math.floor(Math.max(260, Math.min(w - 44, h * 0.52, 480)));
+      const newSize = Math.floor(Math.max(240, Math.min(w - 64, h * 0.5, 480)));
       setInternalSize((prev) => (Math.abs(prev - newSize) > 2 ? newSize : prev));
     };
 

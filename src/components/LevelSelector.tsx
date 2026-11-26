@@ -21,20 +21,23 @@ export const LevelSelector: React.FC<LevelSelectorProps> = ({
   const [selectedLeague, setSelectedLeague] = useState<League>(currentLevel.league);
   const [expandedLevelId, setExpandedLevelId] = useState<number | null>(currentLevel.id);
 
-  const leagueLabels: Record<League, { title: string; icon: React.ReactNode; range: string }> = {
+  const leagueLabels: Record<League, { title: string; shortTitle: string; icon: React.ReactNode; range: string }> = {
     beginner: {
       title: t('leagueBeginnersTitle'),
-      icon: <Shield className="w-4 h-4 text-emerald-400" />,
+      shortTitle: t('leagueBegTab'),
+      icon: <Shield className="w-3.5 h-3.5 text-emerald-400 shrink-0" />,
       range: t('leagueBeginnersSubtitle'),
     },
     club: {
       title: t('leagueClubTitle'),
-      icon: <Swords className="w-4 h-4 text-blue-400" />,
+      shortTitle: t('leagueClubTab'),
+      icon: <Swords className="w-3.5 h-3.5 text-blue-400 shrink-0" />,
       range: t('leagueClubSubtitle'),
     },
     master: {
       title: t('leagueMasterTitle'),
-      icon: <Trophy className="w-4 h-4 text-amber-400" />,
+      shortTitle: t('leagueMasterTab'),
+      icon: <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />,
       range: t('leagueMasterSubtitle'),
     },
   };
@@ -42,26 +45,26 @@ export const LevelSelector: React.FC<LevelSelectorProps> = ({
   const filteredLevels = CHESS_LEVELS.filter((l) => l.league === selectedLeague);
 
   return (
-    <div className="bg-slate-800/80 backdrop-blur border border-slate-700 rounded-xl p-4 shadow-xl flex flex-col space-y-3">
+    <div className="bg-slate-800/80 backdrop-blur border border-slate-700 rounded-xl p-3 sm:p-4 shadow-xl flex flex-col space-y-3 overflow-hidden min-w-0">
       {/* League Tabs */}
       <div className="grid grid-cols-3 gap-1 bg-slate-900/80 p-1 rounded-lg border border-slate-800 text-xs">
         {(['beginner', 'club', 'master'] as League[]).map((league) => (
           <button
             key={league}
             onClick={() => setSelectedLeague(league)}
-            className={`py-2 px-1 rounded-md flex flex-col items-center justify-center font-semibold transition-all ${
+            className={`py-1.5 px-1 rounded-md flex flex-col items-center justify-center font-semibold transition-all min-w-0 ${
               selectedLeague === league
                 ? 'bg-slate-750 text-white shadow bg-slate-800 border border-slate-600'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850'
             }`}
+            title={leagueLabels[league].title}
           >
-            <div className="flex items-center gap-1">
+            <div className="flex flex-col items-center justify-center gap-0.5 max-w-full min-w-0">
               {leagueLabels[league].icon}
-              <span className="hidden sm:inline">{leagueLabels[league].title}</span>
-              <span className="sm:hidden">{league.slice(0, 3).toUpperCase()}</span>
+              <span className="truncate text-[10px] sm:text-[11px] leading-tight max-w-full">{leagueLabels[league].shortTitle}</span>
             </div>
-            <span className="text-[10px] text-slate-400 mt-0.5">
-              {league === 'beginner' ? '400-1000' : league === 'club' ? '1150-1750' : '1900-2420+'}
+            <span className="text-[9px] text-slate-400 mt-0.5 truncate max-w-full">
+              {league === 'beginner' ? '400–1000' : league === 'club' ? '1150–1750' : '1900–2420+'}
             </span>
           </button>
         ))}
@@ -101,15 +104,15 @@ export const LevelSelector: React.FC<LevelSelectorProps> = ({
                     setExpandedLevelId(isExpanded ? null : lvl.id);
                   }
                 }}
-                className={`flex items-center justify-between p-2.5 select-none ${
+                className={`flex items-center justify-between gap-2 p-2.5 select-none ${
                   isUnlocked ? 'cursor-pointer' : 'cursor-not-allowed'
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">{lvl.avatar}</span>
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-sm text-slate-100">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <span className="text-xl sm:text-2xl shrink-0">{lvl.avatar}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-bold text-xs sm:text-sm text-slate-100 break-words">
                         {lvl.id}. {botName}
                       </span>
                       {isCurrent && (
@@ -131,14 +134,14 @@ export const LevelSelector: React.FC<LevelSelectorProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-slate-400">
-                      <span>{botRank}</span>
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-400">
+                      <span className="truncate max-w-full">{botRank}</span>
                       <span>•</span>
-                      <span className="font-mono text-amber-400 font-semibold">
+                      <span className="font-mono text-amber-400 font-semibold whitespace-nowrap">
                         {lvl.elo} {t('elo')}
                       </span>
                       {stat && stat.wins > 0 && (
-                        <span className="text-[10px] text-emerald-400 font-mono">
+                        <span className="text-[10px] text-emerald-400 font-mono whitespace-nowrap">
                           • {stat.wins} {t('winsWord')}
                         </span>
                       )}

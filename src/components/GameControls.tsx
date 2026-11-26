@@ -40,24 +40,24 @@ export const GameControls: React.FC<GameControlsProps> = ({
         <button
           onClick={onNewGame}
           disabled={isBotThinking}
-          className="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 transition shadow"
+          className="py-2 px-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 transition shadow min-w-0 text-center leading-tight"
         >
-          <RotateCcw className="w-4 h-4" />
-          <span>{t('newGame')}</span>
+          <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">{t('newGame')}</span>
         </button>
 
         <button
           onClick={onTakeback}
           disabled={!canTakeback || isBotThinking}
-          className="py-2.5 px-3 bg-slate-700 hover:bg-slate-650 active:bg-slate-800 disabled:opacity-40 text-slate-200 font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition border border-slate-600"
+          className="py-2 px-2 bg-slate-700 hover:bg-slate-650 active:bg-slate-800 disabled:opacity-40 text-slate-200 font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition border border-slate-600 min-w-0 text-center leading-tight"
         >
-          <Undo2 className="w-4 h-4" />
-          <span>{t('takeback')}</span>
+          <Undo2 className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">{t('takeback')}</span>
         </button>
       </div>
 
       {/* Color Selection & Board Flip */}
-      <div className="flex items-center justify-between pt-1 border-t border-slate-700/50">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-700/50">
         <div className="flex items-center gap-1.5 text-xs">
           <span className="text-slate-400 mr-0.5 font-medium">
             {t('sideLabel')}
@@ -113,14 +113,14 @@ export const GameControls: React.FC<GameControlsProps> = ({
       </div>
 
       {/* Board Theme Selector */}
-      <div className="flex items-center justify-between pt-2 border-t border-slate-700/50 text-[11px] text-slate-400">
-        <div className="flex items-center gap-1">
-          <Palette className="w-3.5 h-3.5 text-slate-400" />
+      <div className="flex flex-col gap-1.5 pt-2 border-t border-slate-700/50 text-[11px] text-slate-400">
+        <div className="flex items-center gap-1.5">
+          <Palette className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           <span>
             {t('boardTheme')}
           </span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="grid grid-cols-4 gap-1 w-full">
           {(['green', 'wood', 'blue', 'graphite'] as BoardTheme[]).map((thm) => {
             const labels: Record<BoardTheme, Record<Language, string>> = {
               green: { ru: 'Турнир', en: 'Green', tr: 'Yeşil', he: 'ירוק', uk: 'Турнір', es: 'Verde', de: 'Grün', fr: 'Tournoi' },
@@ -132,11 +132,12 @@ export const GameControls: React.FC<GameControlsProps> = ({
               <button
                 key={thm}
                 onClick={() => onSelectTheme(thm)}
-                className={`px-2 py-0.5 rounded text-[10px] font-semibold transition uppercase ${
+                className={`px-1 py-1 rounded text-[10px] font-semibold transition uppercase text-center truncate min-w-0 ${
                   theme === thm
                     ? 'bg-emerald-600 text-white'
                     : 'bg-slate-700/60 text-slate-400 hover:text-slate-200'
                 }`}
+                title={labels[thm][language] || labels[thm].ru}
               >
                 {labels[thm][language] || labels[thm].ru}
               </button>

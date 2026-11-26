@@ -53,19 +53,19 @@ export const NewGameModal: React.FC<NewGameModalProps> = ({
         </div>
 
         {/* 3 Color Options */}
-        <div className="grid grid-cols-3 gap-3 mb-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
           {/* White */}
           <button
             onClick={() => onSelectColor('white')}
-            className="group flex flex-col items-center justify-center p-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 active:bg-slate-700 border border-slate-700 hover:border-emerald-400/80 transition-all duration-150 transform hover:-translate-y-0.5 shadow-lg"
+            className="group flex flex-col items-center justify-center p-2.5 sm:p-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 active:bg-slate-700 border border-slate-700 hover:border-emerald-400/80 transition-all duration-150 transform hover:-translate-y-0.5 shadow-lg min-w-0"
           >
-            <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-3xl text-slate-900 font-bold shadow-md mb-2.5 group-hover:scale-110 transition-transform">
-              <Crown className="w-8 h-8 fill-slate-900 text-slate-900" />
+            <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-slate-100 flex items-center justify-center text-2xl sm:text-3xl text-slate-900 font-bold shadow-md mb-2 group-hover:scale-110 transition-transform">
+              <Crown className="w-6 h-6 sm:w-8 sm:h-8 fill-slate-900 text-slate-900" />
             </div>
-            <span className="text-sm font-bold text-white">
+            <span className="text-xs sm:text-sm font-bold text-white text-center break-words max-w-full">
               {t('playWhite')}
             </span>
-            <span className="text-[10px] text-slate-400 mt-1 text-center leading-tight">
+            <span className="text-[10px] text-slate-400 mt-1 text-center leading-tight break-words max-w-full">
               {t('playWhiteDesc')}
             </span>
           </button>
@@ -73,15 +73,15 @@ export const NewGameModal: React.FC<NewGameModalProps> = ({
           {/* Random */}
           <button
             onClick={() => onSelectColor('random')}
-            className="group flex flex-col items-center justify-center p-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 active:bg-slate-700 border border-slate-700 hover:border-cyan-400/80 transition-all duration-150 transform hover:-translate-y-0.5 shadow-lg"
+            className="group flex flex-col items-center justify-center p-2.5 sm:p-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 active:bg-slate-700 border border-slate-700 hover:border-cyan-400/80 transition-all duration-150 transform hover:-translate-y-0.5 shadow-lg min-w-0"
           >
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-slate-200 via-slate-400 to-slate-900 flex items-center justify-center text-2xl text-cyan-300 font-bold shadow-md mb-2.5 group-hover:scale-110 transition-transform">
-              <Dices className="w-7 h-7 text-white drop-shadow" />
+            <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-slate-200 via-slate-400 to-slate-900 flex items-center justify-center text-xl sm:text-2xl text-cyan-300 font-bold shadow-md mb-2 group-hover:scale-110 transition-transform">
+              <Dices className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow" />
             </div>
-            <span className="text-sm font-bold text-white">
+            <span className="text-xs sm:text-sm font-bold text-white text-center break-words max-w-full">
               {t('playRandom')}
             </span>
-            <span className="text-[10px] text-slate-400 mt-1 text-center leading-tight">
+            <span className="text-[10px] text-slate-400 mt-1 text-center leading-tight break-words max-w-full">
               {t('playRandomDesc')}
             </span>
           </button>
@@ -89,15 +89,15 @@ export const NewGameModal: React.FC<NewGameModalProps> = ({
           {/* Black */}
           <button
             onClick={() => onSelectColor('black')}
-            className="group flex flex-col items-center justify-center p-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 active:bg-slate-700 border border-slate-700 hover:border-emerald-400/80 transition-all duration-150 transform hover:-translate-y-0.5 shadow-lg"
+            className="group flex flex-col items-center justify-center p-2.5 sm:p-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 active:bg-slate-700 border border-slate-700 hover:border-emerald-400/80 transition-all duration-150 transform hover:-translate-y-0.5 shadow-lg min-w-0"
           >
-            <div className="w-14 h-14 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center text-3xl text-white font-bold shadow-md mb-2.5 group-hover:scale-110 transition-transform">
-              <Crown className="w-8 h-8 fill-slate-100 text-slate-100" />
+            <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center text-2xl sm:text-3xl text-white font-bold shadow-md mb-2 group-hover:scale-110 transition-transform">
+              <Crown className="w-6 h-6 sm:w-8 sm:h-8 fill-slate-100 text-slate-100" />
             </div>
-            <span className="text-sm font-bold text-white">
+            <span className="text-xs sm:text-sm font-bold text-white text-center break-words max-w-full">
               {t('playBlack')}
             </span>
-            <span className="text-[10px] text-slate-400 mt-1 text-center leading-tight">
+            <span className="text-[10px] text-slate-400 mt-1 text-center leading-tight break-words max-w-full">
               {t('playBlackDesc')}
             </span>
           </button>

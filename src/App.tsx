@@ -23,7 +23,24 @@ import { PuzzleTrainer } from './components/PuzzleTrainer';
 import { ProfileModal } from './components/ProfileModal';
 import { LanguageModal } from './components/LanguageModal';
 import { NewGameModal } from './components/NewGameModal';
-import { BookOpen, Target, BarChart2, Swords, Globe, RotateCcw, Undo2, RefreshCw, Flag, Dices } from 'lucide-react';
+import { BeginnerGuideModal } from './components/BeginnerGuideModal';
+import { BookOpen, Target, BarChart2, Swords, RotateCcw, Undo2, RefreshCw, Flag, Dices, HelpCircle } from 'lucide-react';
+
+const BEGINNER_GUIDE_SEEN_KEY = 'chess_coach_beginner_guide_seen_v1';
+
+const computeBoardSize = (): number => {
+  if (typeof window === 'undefined') return 360;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if (w < 1024) {
+    const verticalBudget = Math.max(220, h - 290);
+    const horizontalBudget = Math.max(220, w - 56);
+    return Math.floor(Math.min(verticalBudget, horizontalBudget, 420));
+  }
+  const sidebarReserve = w >= 1280 ? 608 : 568;
+  const centerAvail = Math.min(w, 1280) - sidebarReserve;
+  return Math.floor(Math.max(280, Math.min(480, h - 250, centerAvail - 36)));
+};
 
 // Helper to normalize centipawns and mate evaluations
 const normalizeScore = (scoreCp?: number | null, scoreMate?: number | null): number => {
@@ -34,7 +51,7 @@ const normalizeScore = (scoreCp?: number | null, scoreMate?: number | null): num
 };
 
 export const App: React.FC = () => {
-  const { language, t, setIsLanguageModalOpen, isRtl } = useLanguage();
+  const { language, t, isLanguageModalOpen, setIsLanguageModalOpen, isRtl } = useLanguage();
 
   // Navigation & Mode
   const [appMode, setAppMode] = useState<'play' | 'puzzles'>('play');
@@ -42,11 +59,34 @@ export const App: React.FC = () => {
   // Stage 3: Profile & Persistence
   const [profile, setProfile] = useState<PlayerProfile>(() => storage.getProfile());
   const [isProfileOpen, setIsProfileOpen] = useState<boolean>(false);
+  const [isBeginnerGuideOpen, setIsBeginnerGuideOpen] = useState<boolean>(false);
   const [lastGameResultInfo, setLastGameResultInfo] = useState<{
     eloDelta: number;
     newElo: number;
     unlockedLevelName?: string;
   } | null>(null);
+
+  // Automatically open Beginner Guide once on fresh install right after language selection completes
+  useEffect(() => {
+    if (!isLanguageModalOpen) {
+      try {
+        if (!localStorage.getItem(BEGINNER_GUIDE_SEEN_KEY)) {
+          setIsBeginnerGuideOpen(true);
+        }
+      } catch {
+        // ignore
+      }
+    }
+  }, [isLanguageModalOpen]);
+
+  const handleCloseBeginnerGuide = useCallback(() => {
+    try {
+      localStorage.setItem(BEGINNER_GUIDE_SEEN_KEY, 'true');
+    } catch {
+      // ignore
+    }
+    setIsBeginnerGuideOpen(false);
+  }, []);
 
   // Stage 2: Post-Game Review & Mistake Drill
   const [gameReport, setGameReport] = useState<GameReport | null>(null);
@@ -61,29 +101,12 @@ export const App: React.FC = () => {
   const chessRef = useRef(chess);
   chessRef.current = chess;
 
-  // Dynamic square sizing: guarantees exactly 1:1 aspect ratio on mobile & desktop
-  const [boardSize, setBoardSize] = useState<number>(() => {
-    if (typeof window === 'undefined') return 360;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    if (w < 1024) {
-      const verticalBudget = Math.max(220, h - 290);
-      const horizontalBudget = Math.max(220, w - 36);
-      return Math.floor(Math.min(verticalBudget, horizontalBudget, 360));
-    }
-    return 480;
-  });
+  // Dynamic square sizing: guarantees exactly 1:1 aspect ratio on mobile & desktop without overflowing
+  const [boardSize, setBoardSize] = useState<number>(() => computeBoardSize());
 
   useEffect(() => {
     const handleResize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      let newSize = 480;
-      if (w < 1024) {
-        const verticalBudget = Math.max(220, h - 290);
-        const horizontalBudget = Math.max(220, w - 36);
-        newSize = Math.floor(Math.min(verticalBudget, horizontalBudget, 360));
-      }
+      const newSize = computeBoardSize();
       setBoardSize((prev) => (Math.abs(prev - newSize) > 2 ? newSize : prev));
     };
 
@@ -850,74 +873,83 @@ export const App: React.FC = () => {
 
   return (
     <div 
-      className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-white"
+      className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-white overflow-x-hidden"
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       {/* Compact Top Navbar */}
       <header 
-        className="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-40 px-3 py-2 shadow-sm"
+        className="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-40 px-2 sm:px-4 py-2 shadow-sm"
         style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top, 0px))' }}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xl">♟️</span>
-            <div>
-              <h1 className="font-extrabold text-sm sm:text-base bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent flex items-center gap-2">
-                Chess Coach
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full hidden sm:inline">
-                  {t('appSubtitle')}
-                </span>
-              </h1>
-            </div>
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+            <span className="text-base sm:text-xl shrink-0">♟️</span>
+            <h1 className="font-extrabold text-[11px] sm:text-base bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent flex items-center gap-2 whitespace-nowrap">
+              <span>Chess Coach</span>
+              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full hidden xl:inline">
+                {t('appSubtitle')}
+              </span>
+            </h1>
           </div>
 
           {/* Navigation Mode Switcher */}
-          <div className="flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700">
+          <div className="flex items-center gap-0.5 sm:gap-1 bg-slate-800/80 p-0.5 sm:p-1 rounded-xl border border-slate-700 min-w-0 shrink">
             <button
               onClick={() => setAppMode('play')}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition ${
+              className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition whitespace-nowrap ${
                 appMode === 'play'
                   ? 'bg-emerald-600 text-white shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Swords className="w-3.5 h-3.5" />
+              <Swords className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
               <span>{t('navPlay')}</span>
             </button>
 
             <button
               onClick={() => setAppMode('puzzles')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition ${
+              className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition whitespace-nowrap ${
                 appMode === 'puzzles'
                   ? 'bg-emerald-600 text-white shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Target className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{t('navPuzzles')}</span>
-              <span className="sm:hidden">{t('puzzles')}</span>
+              <Target className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+              <span className="hidden md:inline">{t('navPuzzles')}</span>
+              <span className="md:hidden">{t('puzzles')}</span>
             </button>
 
             {moveHistory.length > 0 && (
               <button
                 onClick={handleTriggerAnalysis}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-amber-300 hover:text-white hover:bg-slate-750 transition"
+                className="flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-amber-300 hover:text-white hover:bg-slate-750 transition whitespace-nowrap shrink-0"
                 title={t('reviewGameTitle')}
               >
-                <BarChart2 className="w-3.5 h-3.5" />
-                <span>{t('navReview')}</span>
+                <BarChart2 className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">{t('navReview')}</span>
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {/* Beginner Rules & Guide Button */}
+            <button
+              onClick={() => setIsBeginnerGuideOpen(true)}
+              className="flex items-center gap-1 bg-emerald-500/15 hover:bg-emerald-500/25 px-2 py-1 rounded-lg border border-emerald-500/40 text-[11px] sm:text-xs text-emerald-300 font-semibold transition shadow-sm whitespace-nowrap"
+              title={t('guideTitle')}
+              aria-label={t('navGuide')}
+            >
+              <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden md:inline">{t('navGuide')}</span>
+            </button>
+
             {/* Language Selector Pill */}
             <button
               onClick={() => setIsLanguageModalOpen(true)}
-              className="flex items-center justify-center bg-slate-800 hover:bg-slate-750 px-2.5 py-1 rounded-lg border border-slate-700 hover:border-emerald-500/50 text-xs transition shadow-sm font-semibold"
+              className="flex items-center justify-center bg-slate-800 hover:bg-slate-750 px-2 py-1 rounded-lg border border-slate-700 hover:border-emerald-500/50 text-xs transition shadow-sm font-semibold whitespace-nowrap"
               title={t('chooseLanguage')}
             >
-              <span className="font-mono text-xs uppercase font-bold text-emerald-400 tracking-wider">
+              <span className="font-mono text-[11px] sm:text-xs uppercase font-bold text-emerald-400 tracking-wider">
                 {language.toUpperCase()}
               </span>
             </button>
@@ -925,13 +957,13 @@ export const App: React.FC = () => {
             {/* Player Profile Button */}
             <button
               onClick={() => setIsProfileOpen(true)}
-              className="flex items-center gap-2 bg-slate-800 hover:bg-slate-750 px-2.5 py-1 rounded-lg border border-slate-700 hover:border-emerald-500/50 text-xs transition shadow-sm"
+              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-750 px-2 py-1 rounded-lg border border-slate-700 hover:border-emerald-500/50 text-xs transition shadow-sm shrink-0"
               title={t('openProfileTitle')}
             >
-              <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[11px] font-bold">
+              <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[11px] font-bold shrink-0">
                 👤
               </div>
-              <div className="text-left hidden sm:block">
+              <div className="text-left hidden xl:block">
                 <div className="font-bold text-slate-200 text-[11px] leading-tight">
                   {profile.name}
                 </div>
@@ -942,7 +974,7 @@ export const App: React.FC = () => {
             </button>
 
             {/* Current Bot Info */}
-            <div className="flex items-center gap-2 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 text-xs hidden sm:flex">
+            <div className="items-center gap-2 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 text-xs hidden xl:flex shrink-0">
               <span className="text-base">{level.avatar}</span>
               <div className="text-left">
                 <div className="font-bold text-slate-200 text-[11px] leading-tight">
@@ -983,6 +1015,7 @@ export const App: React.FC = () => {
                 isPlayerTurn={isPlayerTurn}
                 takebacksRemaining={takebacksRemaining}
                 onTakeback={handleTakeback}
+                onOpenGuide={() => setIsBeginnerGuideOpen(true)}
               />
             </div>
 
@@ -998,26 +1031,26 @@ export const App: React.FC = () => {
           <section className="flex flex-col items-center justify-center gap-2 order-1 lg:order-2 w-full min-w-0">
             {/* Opponent Card (Top) */}
             <div 
-              className="bg-slate-850 border border-slate-750 px-3 py-1.5 rounded-lg flex items-center justify-between text-xs shadow-sm mx-auto"
-              style={{ width: `${boardSize + 26}px`, maxWidth: '100%' }}
+              className="bg-slate-850 border border-slate-750 px-3 py-1.5 rounded-lg flex items-center justify-between gap-2 text-xs shadow-sm mx-auto w-full min-w-0"
+              style={{ maxWidth: `${boardSize + 36}px` }}
             >
-              <div className="flex items-center gap-2">
-                <span className="text-xl">{level.avatar}</span>
-                <div>
-                  <span className="font-bold text-slate-100 text-[12px] flex items-center gap-1.5">
-                    {t('botPrefix')} {botName}
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <span className="text-xl shrink-0">{level.avatar}</span>
+                <div className="min-w-0 flex-1">
+                  <span className="font-bold text-slate-100 text-[12px] flex items-center gap-1.5 min-w-0">
+                    <span className="truncate">{t('botPrefix')} {botName}</span>
                     {isBotThinking && (
-                      <span className="text-[9px] px-1.5 py-0.2 bg-amber-500/20 text-amber-300 rounded font-normal animate-pulse">
+                      <span className="text-[9px] px-1.5 py-0.2 bg-amber-500/20 text-amber-300 rounded font-normal animate-pulse shrink-0 whitespace-nowrap">
                         {t('botThinkingShort')}
                       </span>
                     )}
                   </span>
-                  <span className="text-[10px] text-slate-400 font-mono">
+                  <span className="text-[10px] text-slate-400 font-mono truncate block">
                     {botRank} ({level.elo} {t('elo')})
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-1 font-mono text-slate-400 text-[11px]">
+              <div className="flex items-center gap-1 font-mono text-slate-400 text-[11px] shrink-0 whitespace-nowrap">
                 <span>
                   {playerColor === 'white' ? t('pieceColorBlack') : t('pieceColorWhite')}
                 </span>
@@ -1027,8 +1060,8 @@ export const App: React.FC = () => {
 
             {/* Board with Eval Bar Locked Together */}
             <div 
-              className="flex items-center justify-center gap-1.5 sm:gap-2 mx-auto"
-              style={{ width: `${boardSize + 26}px`, maxWidth: '100%' }}
+              className="flex items-center justify-center gap-1.5 sm:gap-2 mx-auto w-full"
+              style={{ maxWidth: `${boardSize + 36}px` }}
             >
               {/* Eval Bar strictly matching board height */}
               <div style={{ height: `${boardSize}px` }} className="flex-shrink-0 flex items-center justify-center">
@@ -1050,25 +1083,25 @@ export const App: React.FC = () => {
 
             {/* Player Card (Bottom) */}
             <div 
-              className="bg-slate-850 border border-slate-750 px-3 py-1.5 rounded-lg flex items-center justify-between text-xs shadow-sm mx-auto"
-              style={{ width: `${boardSize + 26}px`, maxWidth: '100%' }}
+              className="bg-slate-850 border border-slate-750 px-3 py-1.5 rounded-lg flex items-center justify-between gap-2 text-xs shadow-sm mx-auto w-full min-w-0"
+              style={{ maxWidth: `${boardSize + 36}px` }}
             >
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-emerald-600/30 border border-emerald-400/50 flex items-center justify-center font-bold text-emerald-400 text-xs">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <div className="w-6 h-6 shrink-0 rounded-full bg-emerald-600/30 border border-emerald-400/50 flex items-center justify-center font-bold text-emerald-400 text-xs">
                   👤
                 </div>
-                <div>
-                  <span className="font-bold text-slate-100 text-[12px]">
+                <div className="min-w-0 flex-1">
+                  <span className="font-bold text-slate-100 text-[12px] truncate block">
                     {t('youPlayer')}
                   </span>
-                  <span className="block text-[10px] text-emerald-400 font-mono">
+                  <span className="block text-[10px] text-emerald-400 font-mono truncate">
                     {isPlayerTurn && !isBotThinking
                       ? t('yourTurn')
                       : t('waitingOpponent')}
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-1 font-mono text-slate-400 text-[11px]">
+              <div className="flex items-center gap-1 font-mono text-slate-400 text-[11px] shrink-0 whitespace-nowrap">
                 <span>
                   {playerColor === 'white' ? t('pieceColorWhite') : t('pieceColorBlack')}
                 </span>
@@ -1079,7 +1112,7 @@ export const App: React.FC = () => {
             {/* Mobile Coach Card: 100% visible on mobile without scrolling */}
             <div 
               className="lg:hidden mx-auto w-full"
-              style={{ width: `${boardSize + 26}px`, maxWidth: '100%' }}
+              style={{ maxWidth: `${boardSize + 36}px` }}
             >
               <CoachCard
                 level={level}
@@ -1096,100 +1129,101 @@ export const App: React.FC = () => {
                 isPlayerTurn={isPlayerTurn}
                 takebacksRemaining={takebacksRemaining}
                 onTakeback={handleTakeback}
+                onOpenGuide={() => setIsBeginnerGuideOpen(true)}
                 compact={true}
               />
             </div>
 
             {/* Quick In-Game Action Bar directly below the board */}
             <div 
-              className="grid grid-cols-4 gap-1.5 sm:gap-2 mx-auto"
-              style={{ width: `${boardSize + 26}px`, maxWidth: '100%' }}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mx-auto w-full"
+              style={{ maxWidth: `${boardSize + 36}px` }}
             >
               <button
                 onClick={handleNewGame}
                 disabled={isBotThinking}
-                className="py-1.5 px-2 bg-slate-800 hover:bg-slate-750 active:bg-slate-900 disabled:opacity-40 text-slate-200 hover:text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 border border-slate-700 transition shadow-sm"
+                className="py-1.5 px-2 bg-slate-800 hover:bg-slate-750 active:bg-slate-900 disabled:opacity-40 text-slate-200 hover:text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 border border-slate-700 transition shadow-sm min-w-0"
                 title={t('newGame')}
               >
-                <RotateCcw className="w-3.5 h-3.5 text-emerald-400" />
+                <RotateCcw className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span className="truncate">{t('newGame')}</span>
               </button>
 
               <button
                 onClick={handleTakeback}
                 disabled={takebacksRemaining === 0 || moveHistory.length === 0 || isBotThinking}
-                className="py-1.5 px-2 bg-slate-800 hover:bg-slate-750 active:bg-slate-900 disabled:opacity-40 text-slate-200 hover:text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 border border-slate-700 transition shadow-sm"
+                className="py-1.5 px-2 bg-slate-800 hover:bg-slate-750 active:bg-slate-900 disabled:opacity-40 text-slate-200 hover:text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 border border-slate-700 transition shadow-sm min-w-0"
                 title={t('takeback')}
               >
-                <Undo2 className="w-3.5 h-3.5 text-amber-400" />
+                <Undo2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 <span className="truncate">{t('takeback')}</span>
               </button>
 
               <button
                 onClick={handleFlipBoard}
-                className="py-1.5 px-2 bg-slate-800 hover:bg-slate-750 active:bg-slate-900 text-slate-200 hover:text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 border border-slate-700 transition shadow-sm"
+                className="py-1.5 px-2 bg-slate-800 hover:bg-slate-750 active:bg-slate-900 text-slate-200 hover:text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 border border-slate-700 transition shadow-sm min-w-0"
                 title={t('flipBoard')}
               >
-                <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
+                <RefreshCw className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                 <span className="truncate">{t('flip')}</span>
               </button>
 
               <button
                 onClick={handleResign}
                 disabled={moveHistory.length === 0 || isBotThinking}
-                className="py-1.5 px-2 bg-slate-800 hover:bg-rose-950/40 active:bg-slate-900 disabled:opacity-40 text-slate-300 hover:text-rose-300 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 border border-slate-700 hover:border-rose-500/40 transition shadow-sm"
+                className="py-1.5 px-2 bg-slate-800 hover:bg-rose-950/40 active:bg-slate-900 disabled:opacity-40 text-slate-300 hover:text-rose-300 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 border border-slate-700 hover:border-rose-500/40 transition shadow-sm min-w-0"
                 title={t('resign')}
               >
-                <Flag className="w-3.5 h-3.5 text-rose-400" />
+                <Flag className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                 <span className="truncate">{t('resign')}</span>
               </button>
             </div>
 
             {/* Direct Color Selector Bar: Always visible on mobile and desktop right under the board */}
             <div 
-              className="flex items-center justify-between bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-xl px-2.5 py-1.5 mx-auto text-xs shadow-sm"
-              style={{ width: `${boardSize + 26}px`, maxWidth: '100%' }}
+              className="flex flex-wrap items-center justify-between gap-2 bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-xl px-2.5 py-1.5 mx-auto text-xs shadow-sm w-full"
+              style={{ maxWidth: `${boardSize + 36}px` }}
             >
-              <div className="flex items-center gap-1.5 text-slate-300 font-semibold text-[11px]">
+              <div className="flex items-center gap-1.5 text-slate-300 font-semibold text-[11px] shrink-0">
                 <span>{t('sideLabel')}</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
                 <button
                   onClick={() => handleSelectColor('white')}
                   disabled={isBotThinking}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition ${
+                  className={`px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition min-w-0 ${
                     playerColor === 'white'
                       ? 'bg-slate-100 text-slate-900 ring-2 ring-emerald-400 shadow-sm'
                       : 'bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 border border-slate-700'
                   }`}
                   title={t('playWhiteDesc')}
                 >
-                  <span className="text-sm">♔</span>
-                  <span>{t('playWhite')}</span>
+                  <span className="text-sm shrink-0">♔</span>
+                  <span className="truncate">{t('playWhite')}</span>
                 </button>
 
                 <button
                   onClick={() => handleSelectColor('random')}
                   disabled={isBotThinking}
-                  className="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition bg-slate-800 text-slate-300 hover:text-cyan-300 hover:bg-slate-700 border border-slate-700 shadow-sm"
+                  className="px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition bg-slate-800 text-slate-300 hover:text-cyan-300 hover:bg-slate-700 border border-slate-700 shadow-sm min-w-0"
                   title={t('playRandomDesc')}
                 >
-                  <Dices className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>{t('playRandom')}</span>
+                  <Dices className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <span className="truncate">{t('playRandom')}</span>
                 </button>
 
                 <button
                   onClick={() => handleSelectColor('black')}
                   disabled={isBotThinking}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition ${
+                  className={`px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition min-w-0 ${
                     playerColor === 'black'
                       ? 'bg-slate-950 text-white ring-2 ring-emerald-400 border border-slate-700 shadow-sm'
                       : 'bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 border border-slate-700'
                   }`}
                   title={t('playBlackDesc')}
                 >
-                  <span className="text-sm">♚</span>
-                  <span>{t('playBlack')}</span>
+                  <span className="text-sm shrink-0">♚</span>
+                  <span className="truncate">{t('playBlack')}</span>
                 </button>
               </div>
             </div>
@@ -1215,9 +1249,17 @@ export const App: React.FC = () => {
 
             {/* Principles Tips box */}
             <div className="bg-slate-850/60 border border-slate-700/60 rounded-xl p-3 text-xs text-slate-300 space-y-1.5">
-              <div className="flex items-center gap-1.5 font-bold text-slate-200 text-[11px]">
-                <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-                <span>{t('keyRulesTitle')}</span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 font-bold text-slate-200 text-[11px] min-w-0">
+                  <BookOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span className="truncate">{t('keyRulesTitle')}</span>
+                </div>
+                <button
+                  onClick={() => setIsBeginnerGuideOpen(true)}
+                  className="text-[10px] font-semibold text-emerald-400 hover:text-emerald-300 underline shrink-0"
+                >
+                  {t('navGuide')}
+                </button>
               </div>
               <ul className="list-disc list-inside space-y-0.5 text-slate-400 text-[10px] leading-relaxed">
                 <li>{t('keyRule1')}</li>
@@ -1226,7 +1268,7 @@ export const App: React.FC = () => {
               </ul>
               <div className="mt-3 pt-2 border-t border-slate-700/40 text-center">
                 <a
-                  href="/privacy"
+                  href="./privacy.html"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[10px] text-slate-500 hover:text-slate-300 transition-colors underline"
@@ -1308,8 +1350,14 @@ export const App: React.FC = () => {
         onClose={() => setIsProfileOpen(false)}
       />
 
-      {/* Language Selection Modal (Shown at first launch or via Header flag button) */}
+      {/* Language Selection Modal (Shown at first launch or via Header badge button) */}
       <LanguageModal />
+
+      {/* Beginner Guidance & Chess Rules Onboarding Modal */}
+      <BeginnerGuideModal
+        isOpen={isBeginnerGuideOpen}
+        onClose={handleCloseBeginnerGuide}
+      />
     </div>
   );
 };

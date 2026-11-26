@@ -59,25 +59,27 @@ export const PostGameModal: React.FC<PostGameModalProps> = ({
     <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
       <div className="bg-slate-900 border border-slate-750 max-w-3xl w-full p-4 sm:p-6 rounded-2xl shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3 flex-shrink-0">
-          <div className="flex items-center gap-2.5">
-            <span className="text-2xl sm:text-3xl">
+        <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-3 flex-shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="text-2xl sm:text-3xl shrink-0">
               {result === 'win' ? '🏆' : result === 'loss' ? '💔' : result === 'draw' ? '🤝' : '⚔️'}
             </span>
-            <div>
-              <h2 className="text-base sm:text-xl font-black text-white flex items-center gap-2">
-                {result === 'win'
-                  ? t('victory')
-                  : result === 'loss'
-                  ? t('defeat')
-                  : result === 'draw'
-                  ? t('draw')
-                  : t('gameInProgress')}
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-xl font-black text-white flex flex-wrap items-center gap-1.5">
+                <span>
+                  {result === 'win'
+                    ? t('victory')
+                    : result === 'loss'
+                    ? t('defeat')
+                    : result === 'draw'
+                    ? t('draw')
+                    : t('gameInProgress')}
+                </span>
+                <span className="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 break-words">
                   {reason}
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-400 truncate">
                 {t('gameAgainstBot', { bot: botName, elo: level.elo })}
               </p>
             </div>
@@ -85,7 +87,7 @@ export const PostGameModal: React.FC<PostGameModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition"
+            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -111,11 +113,11 @@ export const PostGameModal: React.FC<PostGameModalProps> = ({
 
           {/* Accuracy Gauges */}
           {report && !isAnalyzing && (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
               {/* Player Accuracy Card */}
-              <div className="bg-slate-950/70 border border-emerald-500/30 p-3.5 rounded-xl flex items-center justify-between">
-                <div>
-                  <span className="text-xs text-slate-400 font-medium">
+              <div className="bg-slate-950/70 border border-emerald-500/30 p-3.5 rounded-xl flex items-center justify-between gap-2 min-w-0">
+                <div className="min-w-0">
+                  <span className="text-xs text-slate-400 font-medium truncate block">
                     {t('youPlayer')}
                   </span>
                   <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-0.5">
@@ -123,15 +125,15 @@ export const PostGameModal: React.FC<PostGameModalProps> = ({
                   </div>
                   <span className="text-[10px] text-slate-400">{t('accuracy')}</span>
                 </div>
-                <div className="w-12 h-12 rounded-full border-4 border-emerald-500/30 border-t-emerald-400 flex items-center justify-center font-bold text-xs text-emerald-300">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-full border-4 border-emerald-500/30 border-t-emerald-400 flex items-center justify-center font-bold text-xs text-emerald-300">
                   👤
                 </div>
               </div>
 
               {/* Bot Accuracy Card */}
-              <div className="bg-slate-950/70 border border-slate-800 p-3.5 rounded-xl flex items-center justify-between">
-                <div>
-                  <span className="text-xs text-slate-400 font-medium">
+              <div className="bg-slate-950/70 border border-slate-800 p-3.5 rounded-xl flex items-center justify-between gap-2 min-w-0">
+                <div className="min-w-0">
+                  <span className="text-xs text-slate-400 font-medium truncate block">
                     {t('botNamedCard', { bot: botName })}
                   </span>
                   <div className="text-2xl sm:text-3xl font-extrabold text-slate-200 font-mono mt-0.5">
@@ -139,7 +141,7 @@ export const PostGameModal: React.FC<PostGameModalProps> = ({
                   </div>
                   <span className="text-[10px] text-slate-400">{t('accuracy')}</span>
                 </div>
-                <div className="w-12 h-12 rounded-full border-4 border-slate-700 border-t-slate-400 flex items-center justify-center font-bold text-xs text-slate-300">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-full border-4 border-slate-700 border-t-slate-400 flex items-center justify-center font-bold text-xs text-slate-300">
                   {level.avatar}
                 </div>
               </div>
@@ -152,7 +154,7 @@ export const PostGameModal: React.FC<PostGameModalProps> = ({
               <span className="text-xs font-bold text-slate-300 block">
                 {t('moveQualityStats')}
               </span>
-              <div className="grid grid-cols-6 gap-1.5 text-center text-xs">
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center text-xs">
                 {/* Brilliant */}
                 <div className="bg-cyan-500/10 border border-cyan-500/30 p-1.5 rounded-lg">
                   <div className="text-[10px] font-bold text-cyan-400">

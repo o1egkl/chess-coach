@@ -167,7 +167,7 @@ export const MoveHistory: React.FC<MoveHistoryProps> = ({ moves, currentMoveInde
       </div>
 
       {/* Move Quality Legend */}
-      <div className="pt-1.5 border-t border-slate-700/60 flex items-center justify-between text-[9px] text-slate-400 font-mono px-0.5 shrink-0 select-none">
+      <div className="pt-1.5 border-t border-slate-700/60 flex flex-wrap items-center justify-between gap-1 text-[9px] text-slate-400 font-mono px-0.5 shrink-0 select-none">
         <span className="flex items-center gap-0.5 text-cyan-300" title={t('classificationBrilliant') || 'Блестящий (!!)'}>
           <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 inline-block" />!!
         </span>
