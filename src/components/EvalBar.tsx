@@ -60,7 +60,7 @@ export const EvalBar: React.FC<EvalBarProps> = ({ evaluation, orientation }) => 
             transform: 'translateY(-50%)'
           }}
         >
-          <span className="text-[8px] sm:text-[9px] font-mono font-bold px-1 py-0.2 rounded shadow bg-slate-950/95 text-amber-300 border border-slate-750 whitespace-nowrap">
+          <span className="eval-score text-[8px] sm:text-[9px] font-mono font-bold px-1 py-0.2 rounded shadow bg-slate-950/95 text-amber-300 border border-slate-750 whitespace-nowrap">
             {label}
           </span>
         </div>

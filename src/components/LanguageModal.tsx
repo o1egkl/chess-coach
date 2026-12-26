@@ -10,7 +10,7 @@ interface LanguageOption {
   badge?: string;
 }
 
-const LANGUAGE_OPTIONS: LanguageOption[] = [
+export const LANGUAGE_OPTIONS: LanguageOption[] = [
   { code: 'ru', name: 'Русский', nativeDesc: 'Интерфейс, тренер и подсказки' },
   { code: 'en', name: 'English', nativeDesc: 'Interface, coach & hints' },
   { code: 'he', name: 'עברית', nativeDesc: 'ממשק, מאמן שחמט ורמזים', badge: 'RTL' },

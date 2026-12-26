@@ -83,7 +83,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 {isEditingName ? (
-                  <div className="flex items-center gap-1.5">
+                  <div className="profile-editor flex items-center gap-1.5">
                     <input
                       type="text"
                       value={nameInput}
@@ -119,7 +119,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   {league.name}
                 </span>
               </div>
-              <div className="flex items-center gap-3 text-xs text-slate-400 font-mono mt-0.5">
+              <div className="profile-rating flex items-center gap-3 text-xs text-slate-400 font-mono mt-0.5">
                 <span>
                   {t('eloRatingLabel')} 
                   <strong className="text-emerald-400 text-sm">{profile.elo}</strong>

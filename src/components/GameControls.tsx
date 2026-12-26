@@ -4,6 +4,13 @@ import { Language } from '../i18n/types';
 import { useLanguage } from '../context/LanguageContext';
 import { RotateCcw, Volume2, VolumeX, RefreshCw, Palette, Undo2, Dices, Crown } from 'lucide-react';
 
+export const themeLabels: Record<BoardTheme, Record<Language, string>> = {
+  green: { ru: 'Турнир', en: 'Green', tr: 'Yeşil', he: 'ירוק', uk: 'Турнір', es: 'Verde', de: 'Grün', fr: 'Tournoi' },
+  wood: { ru: 'Дерево', en: 'Wood', tr: 'Ahşap', he: 'עץ', uk: 'Дерево', es: 'Madera', de: 'Holz', fr: 'Bois' },
+  blue: { ru: 'Синий', en: 'Blue', tr: 'Mavi', he: 'כחול', uk: 'Синя', es: 'Azul', de: 'Blau', fr: 'Bleu' },
+  graphite: { ru: 'Графит', en: 'OLED', tr: 'Grafit', he: 'גרפיט', uk: 'Графіт', es: 'Grafito', de: 'Graphit', fr: 'Graphite' },
+};
+
 interface GameControlsProps {
   playerColor: Color;
   onSelectColor: (color: ColorChoice) => void;
@@ -122,12 +129,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
         </div>
         <div className="grid grid-cols-4 gap-1 w-full">
           {(['green', 'wood', 'blue', 'graphite'] as BoardTheme[]).map((thm) => {
-            const labels: Record<BoardTheme, Record<Language, string>> = {
-              green: { ru: 'Турнир', en: 'Green', tr: 'Yeşil', he: 'ירוק', uk: 'Турнір', es: 'Verde', de: 'Grün', fr: 'Tournoi' },
-              wood: { ru: 'Дерево', en: 'Wood', tr: 'Ahşap', he: 'עץ', uk: 'Дерево', es: 'Madera', de: 'Holz', fr: 'Bois' },
-              blue: { ru: 'Синий', en: 'Blue', tr: 'Mavi', he: 'כחול', uk: 'Синя', es: 'Azul', de: 'Blau', fr: 'Bleu' },
-              graphite: { ru: 'Графит', en: 'OLED', tr: 'Grafit', he: 'גרפיט', uk: 'Графіт', es: 'Grafito', de: 'Graphit', fr: 'Graphite' },
-            };
+
             return (
               <button
                 key={thm}
@@ -137,9 +139,9 @@ export const GameControls: React.FC<GameControlsProps> = ({
                     ? 'bg-emerald-600 text-white'
                     : 'bg-slate-700/60 text-slate-400 hover:text-slate-200'
                 }`}
-                title={labels[thm][language] || labels[thm].ru}
+                title={themeLabels[thm][language] || themeLabels[thm].ru}
               >
-                {labels[thm][language] || labels[thm].ru}
+                {themeLabels[thm][language] || themeLabels[thm].ru}
               </button>
             );
           })}

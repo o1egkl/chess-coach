@@ -1,3 +1,7 @@
+import { Capacitor } from '@capacitor/core';
+import { Settings, Ellipsis, Crown, ChevronRight } from 'lucide-react';
+import { MobileMenu, menuText, type Panel } from './components/MobileMenu';
+import './mobile.css';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Chess, Square } from 'chess.js';
 import { DrawShape } from 'chessground/draw';
@@ -26,12 +30,21 @@ import { NewGameModal } from './components/NewGameModal';
 import { BeginnerGuideModal } from './components/BeginnerGuideModal';
 import { BookOpen, Target, BarChart2, Swords, RotateCcw, Undo2, RefreshCw, Flag, Dices, HelpCircle } from 'lucide-react';
 
+const nativeAndroid = Capacitor.getPlatform() === 'android';
+const browser = Capacitor.getPlatform() === 'web' && !navigator.userAgent.includes('Electron/');
+// Match the lg breakpoint where the desktop sidebars become visible.
+const isMobileLayout = () => nativeAndroid || (browser && window.innerWidth < 1024);
+const preferenceKey = (name: string) => (nativeAndroid ? 'android.' : 'mobile.') + name;
 const BEGINNER_GUIDE_SEEN_KEY = 'chess_coach_beginner_guide_seen_v1';
 
 const computeBoardSize = (): number => {
   if (typeof window === 'undefined') return 360;
   const w = window.innerWidth;
   const h = window.innerHeight;
+  if (isMobileLayout()) {
+    if (w >= 600 && h <= 520) return Math.floor(Math.min(w / 2 - 64, Math.max(180, h - 96)));
+    return Math.floor(Math.min(w - 56, Math.max(240, h - 235), 560));
+  }
   if (w < 1024) {
     const verticalBudget = Math.max(220, h - 290);
     const horizontalBudget = Math.max(220, w - 56);
@@ -52,6 +65,15 @@ const normalizeScore = (scoreCp?: number | null, scoreMate?: number | null): num
 
 export const App: React.FC = () => {
   const { language, t, isLanguageModalOpen, setIsLanguageModalOpen, isRtl } = useLanguage();
+
+  const [mobile, setMobile] = useState(isMobileLayout);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [scale, setScale] = useState(() => {
+    const saved = Number(localStorage.getItem(preferenceKey('scale')));
+    return saved === 115 || saved === 130 ? saved : 100;
+  });
+  const [hints, setHints] = useState(() => localStorage.getItem(preferenceKey('hints')) !== 'false');
+  const [more, settings] = menuText[language];
 
   // Navigation & Mode
   const [appMode, setAppMode] = useState<'play' | 'puzzles'>('play');
@@ -106,6 +128,9 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const handleResize = () => {
+      const nextMobile = isMobileLayout();
+      setMobile(nextMobile);
+      if (!nextMobile) setPanel(null);
       const newSize = computeBoardSize();
       setBoardSize((prev) => (Math.abs(prev - newSize) > 2 ? newSize : prev));
     };
@@ -117,8 +142,25 @@ export const App: React.FC = () => {
   const [level, setLevel] = useState<LevelConfig>(CHESS_LEVELS[0]);
   const [playerColor, setPlayerColor] = useState<Color>('white');
   const [boardOrientation, setBoardOrientation] = useState<Color>('white');
-  const [theme, setTheme] = useState<BoardTheme>('green');
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [mobileTheme, setMobileTheme] = useState<BoardTheme>(() => {
+    const saved = localStorage.getItem(preferenceKey('theme'));
+    return saved === 'wood' || saved === 'blue' || saved === 'graphite' ? saved : 'green';
+  });
+  const [desktopTheme, setDesktopTheme] = useState<BoardTheme>('green');
+  const [mobileSound, setMobileSound] = useState(() => localStorage.getItem(preferenceKey('sound')) !== 'false');
+  const [desktopSound, setDesktopSound] = useState(true);
+  const theme = mobile ? mobileTheme : desktopTheme;
+  const setTheme = mobile ? setMobileTheme : setDesktopTheme;
+  const soundEnabled = mobile ? mobileSound : desktopSound;
+  const setSoundEnabled = mobile ? setMobileSound : setDesktopSound;
+  useEffect(() => {
+    sounds.enabled = soundEnabled;
+    if (!mobile) return;
+    localStorage.setItem(preferenceKey('sound'), String(soundEnabled));
+    localStorage.setItem(preferenceKey('theme'), theme);
+    localStorage.setItem(preferenceKey('scale'), String(scale));
+    localStorage.setItem(preferenceKey('hints'), String(hints));
+  }, [mobile, scale, theme, hints, soundEnabled]);
 
   // Moves & Eval
   const [moveHistory, setMoveHistory] = useState<MoveRecord[]>([]);
@@ -276,7 +318,7 @@ export const App: React.FC = () => {
   };
 
   // Trigger Bot Move
-  const triggerBotMove = useCallback((chessSnapshot: Chess) => {
+  const triggerBotMove = useCallback((chessSnapshot: Chess, opponent = level, side = playerColor) => {
     setIsBotThinking(true);
     const artificialDelay = 450 + Math.random() * 350;
 
@@ -285,7 +327,7 @@ export const App: React.FC = () => {
 
       engine.evaluateAndPlay(
         chessSnapshot.fen(),
-        level,
+        opponent,
         (bestMoveUci) => {
           let uciToPlay = bestMoveUci;
 
@@ -347,7 +389,7 @@ export const App: React.FC = () => {
 
               const isOver = checkGameStatus(nextChess);
               if (!isOver) {
-                const threats = analyzeThreatsAndHints(nextChess, playerColor, undefined, language);
+                const threats = analyzeThreatsAndHints(nextChess, side, undefined, language);
                 setCoachMessage(threats.nudgeMessage);
                 updateHintStage(0);
                 setBlunderWarning(null);
@@ -384,7 +426,7 @@ export const App: React.FC = () => {
                   });
 
                   if (evalData.bestMove) {
-                    const playerChessColor = playerColor === 'white' ? 'w' : 'b';
+                    const playerChessColor = side === 'white' ? 'w' : 'b';
                     const isLegal =
                       nextChess.turn() === playerChessColor &&
                       nextChess.moves({ verbose: true }).some(
@@ -657,7 +699,7 @@ export const App: React.FC = () => {
   };
 
   // Start New Game with explicit ColorChoice ('white' | 'black' | 'random')
-  const startNewGameWithColor = (choice: ColorChoice) => {
+  const startNewGameWithColor = (choice: ColorChoice, opponent = level) => {
     let resolvedColor: Color;
     if (choice === 'random') {
       resolvedColor = Math.random() < 0.5 ? 'white' : 'black';
@@ -680,17 +722,17 @@ export const App: React.FC = () => {
     setBlunderWarning(null);
     setCustomShapes([]);
     setOpeningInfo(null);
-    setTakebacksRemaining(level.takebacksAllowed);
+    setTakebacksRemaining(opponent.takebacksAllowed);
     setGameReport(null);
     setIsPostGameModalOpen(false);
     setIsMistakeDrillOpen(false);
     setIsNewGameModalOpen(false);
 
-    const botName = getLevelName(level, language);
+    const botName = getLevelName(opponent, language);
     if (resolvedColor === 'black') {
       setCoachMessage(t('playingAsBlackAgainst', { bot: botName }));
       // Immediately trigger bot move as White
-      triggerBotMove(freshChess);
+      triggerBotMove(freshChess, opponent, resolvedColor);
     } else {
       setCoachMessage(t('playingAsWhiteAgainst', { bot: botName }));
     }
@@ -860,10 +902,16 @@ export const App: React.FC = () => {
     if (level.id < 15) {
       const nextLvl = CHESS_LEVELS[level.id];
       handleSelectLevel(nextLvl);
-      handleQuickRestart();
+      startNewGameWithColor(playerColor, nextLvl);
     }
   };
 
+  const menu = isLanguageModalOpen ? 'language' : isNewGameModalOpen ? 'new' : panel;
+  const closeMenu = () => {
+    if (isLanguageModalOpen) setIsLanguageModalOpen(false);
+    setIsNewGameModalOpen(false);
+    setPanel(null);
+  };
   const isPlayerTurn =
     (chess.turn() === 'w' && playerColor === 'white') ||
     (chess.turn() === 'b' && playerColor === 'black');
@@ -874,10 +922,41 @@ export const App: React.FC = () => {
   return (
     <div 
       className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-white overflow-x-hidden"
+      data-mobile={mobile || undefined}
+      style={mobile ? { '--ui': scale / 100 } as React.CSSProperties : undefined}
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       {/* Compact Top Navbar */}
-      <header 
+      {mobile ? <>
+        <header className="mobile-top">
+          <Crown className="text-emerald-300"/><strong dir="ltr">Chess Coach</strong>
+          <button aria-label={settings} onClick={() => setPanel('settings')}><Settings/></button>
+        </header>
+        <nav className="mobile-nav">
+          <button aria-pressed={appMode==='play'} onClick={() => {setAppMode('play'); window.scrollTo(0,0);}}><Swords/>{t('navPlay')}</button>
+          <button aria-pressed={appMode==='puzzles'} onClick={() => {setAppMode('puzzles'); window.scrollTo(0,0);}}><Target/>{t('puzzles')}</button>
+          <button disabled={!moveHistory.length || isAnalyzingGame} onClick={handleTriggerAnalysis}><BarChart2/>{t('navReview')}</button>
+          <button onClick={() => setPanel('more')}><Ellipsis/>{more}</button>
+        </nav>
+        {menu && <MobileMenu key={menu} initial={menu} close={closeMenu} profile={profile}
+          openProfile={() => {closeMenu(); setIsProfileOpen(true);}}
+          openGuide={() => {closeMenu(); setIsBeginnerGuideOpen(true);}}
+          level={level} busy={isBotThinking}
+          start={(choice, opponent) => {
+            if (isBotThinking) return;
+            closeMenu();
+            setAppMode('play');
+            if (opponent.id !== level.id) handleSelectLevel(opponent);
+            if (!opponent.hasHeatmap) setThreatRadarActive(false);
+            startNewGameWithColor(choice, opponent);
+            window.scrollTo(0,0);
+          }}
+          theme={theme} setTheme={setTheme} scale={scale} setScale={setScale}
+          hints={hints} toggleHints={() => setHints(!hints)}
+          sound={soundEnabled} toggleSound={handleToggleSound}
+          radar={threatRadarActive} toggleRadar={handleToggleThreatRadar}
+          flipped={boardOrientation !== playerColor} flip={handleFlipBoard}/>}
+      </> : <header
         className="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-40 px-2 sm:px-4 py-2 shadow-sm"
         style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top, 0px))' }}
       >
@@ -989,7 +1068,7 @@ export const App: React.FC = () => {
             </div>
           </div>
         </div>
-      </header>
+      </header>}
 
       {/* Main Responsive Grid Layout or Puzzle Trainer */}
       {appMode === 'puzzles' ? (
@@ -999,7 +1078,7 @@ export const App: React.FC = () => {
       ) : (
         <main className="flex-1 max-w-7xl w-full mx-auto p-2 sm:p-4 grid grid-cols-1 lg:grid-cols-[250px_1fr_270px] xl:grid-cols-[270px_1fr_290px] gap-3 md:gap-4 items-start">
           {/* Left Column: Coach & Level Roadmap */}
-          <section className="flex flex-col gap-3 order-2 lg:order-1 min-w-0">
+          {!mobile && <section className="flex flex-col gap-3 order-2 lg:order-1 min-w-0">
             {/* Desktop-only Coach Card (on mobile, rendered directly below player card in center column) */}
             <div className="hidden lg:block">
               <CoachCard
@@ -1027,12 +1106,16 @@ export const App: React.FC = () => {
               botProgress={profile.botProgress}
               disabled={isBotThinking}
             />
-          </section>
+          </section>}
 
           {/* Center Column: Chessboard & Opponent/Player Cards */}
-          <section className="flex flex-col items-center justify-center gap-2 order-1 lg:order-2 w-full min-w-0">
-            {/* Opponent Card (Top) */}
-            <div 
+          <section className="play-area flex flex-col items-center justify-center gap-2 order-1 lg:order-2 w-full min-w-0">
+            {mobile ? <button className="mobile-opponent" disabled={isBotThinking} onClick={() => setPanel('bots')}>
+              <span className="text-2xl">{level.avatar}</span>
+              <strong>{botName}</strong>
+              <span>{isBotThinking ? t('botThinkingShort') : level.elo + ' ' + t('elo')}</span>
+              <ChevronRight className="rtl:rotate-180"/>
+            </button> : <div
               className="bg-slate-850 border border-slate-750 px-3 py-1.5 rounded-lg flex items-center justify-between gap-2 text-xs shadow-sm mx-auto w-full min-w-0"
               style={{ maxWidth: `${boardSize + 36}px` }}
             >
@@ -1058,11 +1141,11 @@ export const App: React.FC = () => {
                 </span>
                 <span className="text-sm">{playerColor === 'white' ? '♚' : '♔'}</span>
               </div>
-            </div>
+            </div>}
 
             {/* Board with Eval Bar Locked Together */}
             <div 
-              className="flex items-center justify-center gap-1.5 sm:gap-2 mx-auto w-full"
+              className="board-row flex items-center justify-center gap-1.5 sm:gap-2 mx-auto w-full"
               style={{ maxWidth: `${boardSize + 36}px` }}
             >
               {/* Eval Bar strictly matching board height */}
@@ -1111,9 +1194,12 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Mobile Coach Card: 100% visible on mobile without scrolling */}
+            {mobile && <button className="mobile-primary" style={{maxWidth: boardSize + 36}}
+              onClick={handleNewGame} disabled={isBotThinking}>{t('newGame')}</button>}
+
+            {/* Mobile Coach Card */}
             <div 
-              className="lg:hidden mx-auto w-full"
+              className={mobile ? (hints ? "mobile-coach mx-auto w-full" : "hidden") : "lg:hidden mx-auto w-full"}
               style={{ maxWidth: `${boardSize + 36}px` }}
             >
               <CoachCard
@@ -1138,10 +1224,10 @@ export const App: React.FC = () => {
 
             {/* Quick In-Game Action Bar directly below the board */}
             <div 
-              className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mx-auto w-full"
+              className="quick-actions grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mx-auto w-full"
               style={{ maxWidth: `${boardSize + 36}px` }}
             >
-              <button
+              {!mobile && <button
                 onClick={handleNewGame}
                 disabled={isBotThinking}
                 className="py-1.5 px-2 bg-slate-800 hover:bg-slate-750 active:bg-slate-900 disabled:opacity-40 text-slate-200 hover:text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 border border-slate-700 transition shadow-sm min-w-0"
@@ -1149,7 +1235,7 @@ export const App: React.FC = () => {
               >
                 <RotateCcw className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span className="truncate">{t('newGame')}</span>
-              </button>
+              </button>}
 
               <button
                 onClick={handleTakeback}
@@ -1181,8 +1267,7 @@ export const App: React.FC = () => {
               </button>
             </div>
 
-            {/* Direct Color Selector Bar: Always visible on mobile and desktop right under the board */}
-            <div 
+            {!mobile && <div
               className="flex flex-wrap items-center justify-between gap-2 bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-xl px-2.5 py-1.5 mx-auto text-xs shadow-sm w-full"
               style={{ maxWidth: `${boardSize + 36}px` }}
             >
@@ -1228,12 +1313,12 @@ export const App: React.FC = () => {
                   <span className="truncate">{t('playBlack')}</span>
                 </button>
               </div>
-            </div>
+            </div>}
           </section>
 
           {/* Right Column: Game Controls & PGN History */}
           <section className="space-y-3 order-3 min-w-0">
-            <GameControls
+            {!mobile && <GameControls
               playerColor={playerColor}
               onSelectColor={handleSelectColor}
               onNewGame={handleNewGame}
@@ -1245,7 +1330,7 @@ export const App: React.FC = () => {
               soundEnabled={soundEnabled}
               onToggleSound={handleToggleSound}
               isBotThinking={isBotThinking}
-            />
+            />}
 
             <MoveHistory moves={moveHistory} currentMoveIndex={moveHistory.length - 1} />
 
@@ -1306,13 +1391,13 @@ export const App: React.FC = () => {
       )}
 
       {/* New Game / Side Chooser Modal */}
-      <NewGameModal
+      {!mobile && <NewGameModal
         isOpen={isNewGameModalOpen}
         onClose={() => setIsNewGameModalOpen(false)}
         onSelectColor={startNewGameWithColor}
         botName={botName}
         botElo={level.elo}
-      />
+      />}
 
       {/* Post-Game Analysis Modal */}
       <PostGameModal
@@ -1353,7 +1438,7 @@ export const App: React.FC = () => {
       />
 
       {/* Language Selection Modal (Shown at first launch or via Header badge button) */}
-      <LanguageModal />
+      {!mobile && <LanguageModal />}
 
       {/* Beginner Guidance & Chess Rules Onboarding Modal */}
       <BeginnerGuideModal
